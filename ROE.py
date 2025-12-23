@@ -4,11 +4,11 @@ import numpy as np
 st.set_page_config(page_title="Valuation Toolkit", layout="centered")
 
 # Sidebar navigation
-page = st.sidebar.selectbox("Choose a page", ["Company Value", "Dividend Valuation", "ROE Multiples"])
+page = st.sidebar.selectbox("Choose a page", ["Company Value + ROE Multiples", "Dividend Valuation"])
 
-# ---------------- PAGE 1: Company Value ----------------
-if page == "Company Value":
-    st.title("📈 Good Company Valuation Calculator")
+# ---------------- PAGE 1: Company Value + ROE Multiples ----------------
+if page == "Company Value + ROE Multiples":
+    st.title("📈 Good Company Valuation + ROE Multiples")
 
     # Step 1: ROE Input
     st.header("Step 1: Input ROE Data")
@@ -17,8 +17,16 @@ if page == "Company Value":
     for i in range(num_years):
         roe = st.number_input(f"ROE Year {i+1} (%)", value=0.0, key=f"roe_{i}")
         roe_values.append(roe)
+
+    # Average ROE
     avg_roe = np.mean(roe_values)
     st.write(f"📊 Average ROE: **{avg_roe:.2f}%**")
+
+    # ROE Multiples
+    multipliers = [(1 + roe/100) for roe in roe_values]
+    compounded_multiple = np.prod(multipliers)
+    st.write("📈 Yearly Multipliers:", multipliers)
+    st.success(f"✅ Compounded ROE Multiple over {num_years} years: **{compounded_multiple:.4f}**")
 
     # Step 2: NAV/share Calculation
     st.header("Step 2: Input Balance Sheet Data")
@@ -65,24 +73,3 @@ elif page == "Dividend Valuation":
         st.success(f"✅ Estimated Value per Share (Dividend Model): **RM {dividend_value:.2f}**")
     else:
         st.error("Expected return cannot be zero.")
-# ---------------- PAGE 3: ROE Multiples ----------------
-if page == "ROE Multiples":
-    st.title("📊 ROE Multiples Calculator")
-
-    # Step 1: Input ROE values
-    st.header("Step 1: Input ROE Data")
-    num_years_mult = st.slider("Number of ROE years to input", min_value=1, max_value=10, value=5)
-    roe_values_mult = []
-    for i in range(num_years_mult):
-        roe = st.number_input(f"ROE Year {i+1} (%)", value=0.0, key=f"roe_mult_{i}")
-        roe_values_mult.append(roe)
-
-    # Step 2: Convert to multipliers
-    multipliers = [(1 + roe/100) for roe in roe_values_mult]
-
-    # Step 3: Calculate compounded multiple
-    compounded_multiple = np.prod(multipliers)
-
-    st.write("📈 Multipliers per year:", multipliers)
-    st.success(f"✅ Compounded ROE Multiple over {num_years_mult} years: **{compounded_multiple:.4f}**")
-
